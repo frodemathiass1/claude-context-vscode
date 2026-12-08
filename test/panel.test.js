@@ -2,6 +2,7 @@
 // records what the panel posts and keeps its state, and the host's messages come as `message` events with lists from
 // the real buildSessions, so the panel is fed what the hosts send it.
 import { describe, it, expect, afterEach, vi } from "vitest";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 const require = createRequire(import.meta.url);
@@ -103,7 +104,8 @@ describe("panel: the list", () => {
     expect(p.row("c").dataset.zone).toBe("red");
   });
 
-  it("the panel's tokensText agrees with the core's, around 1 000 and 1 000 000 too", () => {
+  it("the panel shows the core's tokensText, around 1 000 and 1 000 000 too, and has no copy of its own", () => {
+    expect(readFileSync(path.join(path.dirname(require.resolve("../src/core.cjs")), "panel.js"), "utf8")).not.toMatch(/function tokensText|tokensText =/);
     const counts = [0, 850, 999, 1000, 1499, 1500, 43000, 999499, 999500, 1000000, 1234567, 25000000];
     const p = panel();
     p.send(list(counts.map((tokens, i) => session(String.fromCharCode(65 + i), { tokens }))));
